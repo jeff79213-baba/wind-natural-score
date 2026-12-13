@@ -1,0 +1,48 @@
+name: 每天中午自動更新餐飲分數
+
+on:
+  schedule:
+    # 每天 12:00（UTC+8 台灣時間）
+    - cron: '0 4 * * *'  # 12:00 台灣 = 04:00 UTC
+  workflow_dispatch:  # 手動觸發
+
+jobs:
+  update-score:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./  # 根目錄
+
+    steps:
+      - name: Checkout 程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安裝 npm 依賴
+        run: npm ci
+
+      - name: 安裝 Playwright 並下載 Chromium
+        uses: microsoft/playwright-github-actions@v1
+
+      - name: 執行截圖腳本
+        timeout-minutes: 10
+        run: node scripts/screenshot.js --all
+
+      - name: 建構 metadata.json
+        run: node scripts/build-data.js
+
+      - name: 部署 Firebase Hosting
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: npx firebase deploy --only hosting --token $FIREBASE_TOKEN
+
+      - name: Commit 變更回 repo（選填，若想保留更新歷史）
+        if: false  # 預設不自動 commit，避免重複 commit 無限循環
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-update screenshot data @ $(date)"
+          branch: ${{ github.ref }}

@@ -38,7 +38,7 @@ jobs:
       - name: 部署 Firebase Hosting
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-        run: npx firebase deploy --only hosting --token $FIREBASE_TOKEN
+        run: npx -p firebase-tools firebase deploy --only hosting --token $FIREBASE_TOKEN
 
       - name: Commit 變更回 repo（選填，若想保留更新歷史）
         if: false  # 預設不自動 commit，避免重複 commit 無限循環

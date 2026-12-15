@@ -26,7 +26,7 @@ jobs:
         run: npm ci
 
       - name: 安裝 Playwright 並下載 Chromium
-        uses: microsoft/playwright-github-actions@v1
+        run: npx playwright install --with-deps chromium
 
       - name: 執行截圖腳本
         timeout-minutes: 10
